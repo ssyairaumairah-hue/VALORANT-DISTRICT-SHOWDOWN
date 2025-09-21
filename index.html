@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valorant District Showdown</title>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* Slideshow backgrounds for sections */
+    .section-bg-slideshow {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .section-bg-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    .section-bg-slide.active {
+      opacity: 0.35;
+    }
+    .bg-slideshow {
+      position: relative;
+      overflow: hidden;
+      background: none !important;
+    }
+    .bg-slideshow > .container,
+    .bg-slideshow > .contact-grid {
+      position: relative;
+      z-index: 1;
+      background: rgba(10,14,20,0.7);
+      border-radius: 18px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.12);
+    }
+    :root{
+      --bg:#0a0e14;          /* deep navy */
+      --panel:#0f1622;       /* card bg */
+      --muted:#94a3b8;       /* slate gray */
+      --text:#e6edf3;        /* almost white */
+      --accent:#28ffe7;      /* neon cyan */
+      --accent-2:#ff2e63;    /* neon magenta */
+      --accent-3:#6a5cff;    /* neon indigo */
+      --line: rgba(255,255,255,.08);
+      --glow: 0 0 10px var(--accent), 0 0 20px var(--accent), 0 0 35px var(--accent);
+    }
+    html{scroll-behavior:smooth}
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:radial-gradient(60vw 60vh at 70% -10%, rgba(40,255,231,.08), transparent 60%),
+               radial-gradient(40vw 40vh at 10% 20%, rgba(106,92,255,.08), transparent 60%),
+               var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    }
+    /* ---------- Header / Nav ---------- */
+    header{
+      position:sticky;top:0;z-index:50;background:rgba(10,14,20,.7);backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{max-width:1200px;margin:auto;display:flex;align-items:center;gap:20px;padding:14px 20px}
+    .brand{font-family:Orbitron, sans-serif;font-size:20px;letter-spacing:1px;font-weight:800;display:flex;align-items:center;gap:10px}
+    .brand .star{width:18px;height:18px;display:inline-block;background:conic-gradient(from 90deg,var(--accent),var(--accent-2),var(--accent-3),var(--accent));filter:drop-shadow(0 0 8px rgba(40,255,231,.7)); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);}  
+    nav a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600}
+    nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+    .spacer{flex:1}
+    .cta{cursor:pointer; border:1px solid rgba(40,255,231,.3); color:#001c1a;background:linear-gradient(180deg, rgba(40,255,231,.95), rgba(40,255,231,.75));
+      padding:10px 18px;border-radius:999px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+      box-shadow: var(--glow); transition: transform .15s ease, box-shadow .15s ease;
+      text-decoration:none; font-family:Orbitron, sans-serif;
+    }
+    .cta:hover{transform:translateY(-1px) scale(1.02); box-shadow: 0 0 12px #28ffe7, 0 0 32px #28ffe7, 0 0 56px #28ffe7}
+
+    /* ---------- Hero / Autoslide ---------- */
+    .hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+    .slide-bg{position:absolute;inset:0; background-size:cover;background-position:center;filter:saturate(1.1) brightness(.9); opacity:0; transition:opacity .9s ease}
+    .slide-bg.active{opacity:.45}
+    .hero-overlay{position:absolute;inset:0;background: radial-gradient(60vw 40vh at 15% 70%, rgba(255,46,99,.25), transparent 60%), radial-gradient(50vw 50vh at 85% 25%, rgba(40,255,231,.18), transparent 60%)}
+    .hero-inner{position:relative;z-index:2;max-width:1200px;margin:auto;padding:80px 20px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
+    .h-title{font-family:Orbitron, sans-serif;font-size:clamp(34px, 5vw, 64px);line-height:1.05;margin:0 0 14px}
+    .h-title span{color:var(--accent)}
+    .h-sub{color:var(--muted);max-width:58ch}
+    .char-strip{position:relative;height:min(520px, 65vh);}
+    .char-strip img{position:absolute; bottom:0; object-fit:contain; height:100%; filter: drop-shadow(0 18px 45px rgba(0,0,0,.9))}
+    /* character placement (five) */
+    .c1{left:2%}
+    .c2{left:20%}
+    .c3{left:40%}
+    .c4{left:62%}
+    .c5{left:80%}
+
+    .get-started{margin-top:26px;display:inline-flex;align-items:center;gap:10px}
+    .get-started .cta{font-size:14px;padding:14px 22px}
+    .get-started small{color:var(--muted)}
+
+    /* ---------- Sections ---------- */
+    section{padding:80px 20px}
+    .container{max-width:1200px;margin:auto}
+    .grid{display:grid;gap:20px}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00)); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04)}
+    .kicker{font-family:Orbitron, sans-serif; letter-spacing:2px; color:var(--accent); text-transform:uppercase; font-size:12px}
+    h2{font-family:Orbitron, sans-serif;font-size:32px;margin:8px 0 4px}
+    p{color:var(--muted)}
+    ul{color:var(--muted); padding-left:18px}
+
+    /* Chips & logos */
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0b1220;color:var(--text);font-size:12px}
+
+    /* Teams */
+    .team{display:flex;gap:14px;align-items:center}
+    .team .badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg, rgba(106,92,255,.3), rgba(40,255,231,.2));border:1px solid var(--line)}
+    .team h4{margin:0}
+
+    /* Schedule & form */
+    .schedule{border-left:3px solid var(--accent-3);padding-left:14px}
+    label{display:block;margin:10px 0 6px;color:var(--muted);font-weight:600;font-size:13px}
+    input, select, textarea{width:100%;background:#0d1522;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px}
+    textarea{min-height:110px}
+    button.primary{margin-top:12px;background:linear-gradient(180deg, var(--accent-2), #ff4d85);border:none;color:white;padding:12px 18px;border-radius:12px;font-weight:800;letter-spacing:.5px}
+    button.primary:hover{filter:brightness(1.07)}
+
+    /* Rules */
+    .rule{display:flex;gap:14px}
+    .rule .no{width:52px;height:52px;border-radius:999px;border:2px solid var(--accent-2); display:grid;place-items:center; font-weight:800;color:var(--accent-2)}
+
+    /* Contact */
+    .contact-grid{display:grid;gap:20px;grid-template-columns: 1.2fr .8fr}
+    .contact-item{display:flex;gap:12px;align-items:flex-start}
+    .contact-icon{width:42px;height:42px;border-radius:12px; background:linear-gradient(135deg, rgba(40,255,231,.18), rgba(106,92,255,.18)); border:1px solid var(--line)}
+
+    /* Footer */
+    footer{border-top:1px solid var(--line); color:var(--muted); padding:26px 20px}
+    .foot{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+
+    /* Responsive tweaks */
+    @media (max-width: 980px){
+      .hero-inner{grid-template-columns:1fr}
+      .char-strip{height:46vh}
+      .c1{left:0}.c2{left:18%}.c3{left:36%}.c4{left:58%}.c5{left:78%}
+      .contact-grid{grid-template-columns:1fr}
+      .two{grid-template-columns:1fr}
+      .three{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    }
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .floaty{animation:floaty 4s ease-in-out infinite}
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header>
+    <div class="nav">
+      <div class="brand"><span class="star"></span> VALORANT DISTRICT SHOWDOWN</div>
+      <nav class="spacer">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#rules">Rules</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="cta" href="#schedule">Get Started</a>
+    </div>
+  </header>
+
+  <!-- HERO (Homepage) -->
+  <section id="home" class="hero">
+    <!-- Video Background -->
+    <div id="video-bg" style="position:absolute;inset:0;z-index:0;overflow:hidden;">
+  <video id="intro-video" src="valorant launch.mp4" autoplay muted playsinline style="width:100vw;height:100vh;object-fit:cover;" ></video>
+    </div>
+    <!-- Image Background (hidden until video ends) -->
+    <div id="intro-img-bg" class="slide-bg active" style="background-image:url('images/intro (3)');z-index:1;display:none;"></div>
+    <div class="hero-overlay" style="z-index:2;"></div>
+
+    <div class="hero-inner" style="position:relative;z-index:3;">
+      <div>
+        <span class="kicker">District E‑Sport Competition</span>
+        <h1 class="h-title">VALORANT <span>DISTRICT</span> SHOWDOWN</h1>
+        <p class="h-sub">Assemble your squad and battle across districts in our official student-run tournament. Auto‑match scheduling, strict anti-cheat, and neon‑lit glory await.</p>
+        <div class="get-started">
+          <a class="cta" href="#schedule">Get Started</a>
+          <small>— registration takes under 2 minutes.</small>
+        </div>
+        <div class="chips">
+          <span class="chip">PC • Valorant</span>
+          <span class="chip">Teams of 5</span>
+          <span class="chip">Swiss → Knockout</span>
+        </div>
+      </div>
+
+      <!-- Only Jett character -->
+    </div>
+    <script>
+      // Show intro image after video ends
+      const video = document.getElementById('intro-video');
+      const videoBg = document.getElementById('video-bg');
+      const introImgBg = document.getElementById('intro-img-bg');
+      // Unmute and play video with sound after first user interaction
+      let soundEnabled = false;
+      function enableVideoSound() {
+        if (!soundEnabled) {
+          video.muted = false;
+          video.play();
+          soundEnabled = true;
+        }
+      }
+      window.addEventListener('click', enableVideoSound);
+      window.addEventListener('keydown', enableVideoSound);
+      video.onended = function() {
+        videoBg.style.display = 'none';
+        introImgBg.style.display = 'block';
+      };
+    </script>
+  </section>
+
+  <!-- SECOND PAGE: About + Teams -->
+  <section id="about">
+  <section id="about" class="bg-slideshow">
+    <div class="section-bg-slideshow">
+      <img class="section-bg-slide active" src="images/background 1.jpg" alt="Background 1" />
+      <img class="section-bg-slide" src="images/background 2.jpeg" alt="Background 2" />
+      <img class="section-bg-slide" src="images/background 3.jpeg" alt="Background 3" />
+      <img class="section-bg-slide" src="images/background 4.jpg" alt="Background 4" />
+    </div>
+    <div class="container grid two">
+      <div class="card">
+        <span class="kicker">Our Goal</span>
+        <h2>Build a fair, hype‑driven district league</h2>
+        <p>We promote healthy competition, team spirit and tactical mastery. Our event is organized transparently with clear formats, published brackets and on‑time lobbies.</p>
+        <div class="chips">
+          <span class="chip">Zero Tolerance on Toxicity</span>
+          <span class="chip">Observer Streams</span>
+          <span class="chip">Verified Captains</span>
+        </div>
+      </div>
+      <div class="card">
+        <span class="kicker">Organized By</span>
+        <h2>District E‑Sports Council</h2>
+        <p>In partnership with local clubs and IT societies.</p>
+        <div class="chips">
+          <span class="chip">Main Organizer</span>
+          <span class="chip">Tournament Admins</span>
+          <span class="chip">Broadcast Crew</span>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:12px">
+          <!-- Sponsor badges (placeholder SVG logos) -->
+          <div class="team badge" title="Shield Sponsor"><svg class="badge" viewBox="0 0 24 24"><path fill="rgba(255,255,255,.7)" d="M12 2l8 3v6c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V5l8-3z"/></svg></div>
+          <div class="team badge" title="Hex Sponsor"><svg class="badge" viewBox="0 0 24 24"><path fill="rgba(255,255,255,.7)" d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></div>
+          <div class="team badge" title="Star Sponsor"><svg class="badge" viewBox="0 0 24 24"><path fill="rgba(255,255,255,.7)" d="M12 2l2.9 6H22l-5 4.1L18.8 20 12 16.6 5.2 20 7 12.1 2 8h7.1z"/></svg></div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column:1 / -1">
+        <span class="kicker">Participating Teams</span>
+        <h2>Teams & Short Profiles</h2>
+        <div class="grid three">
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>HELIX</h4>
+              <p>Fast executes, razor comms. Captain: Lynx.</p>
+            </div>
+          </div>
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>PHOENIX</h4>
+              <p>Flash & entry specialists with fiery momentum.</p>
+            </div>
+          </div>
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>WAVERN</h4>
+              <p>Slow defaults, map control, icy retakes.</p>
+            </div>
+          </div>
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>ARROW</h4>
+              <p>Info‑driven lineups. Utility perfectionists.</p>
+            </div>
+          </div>
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>VANGUARD</h4>
+              <p>Anchor‑heavy defensive setups, clutch kings.</p>
+            </div>
+          </div>
+          <div class="team card">
+            <div class="badge"></div>
+            <div>
+              <h4>NOVA</h4>
+              <p>Explosive mid‑round calls; never count them out.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THIRD PAGE: Schedule + Registration + Requirements -->
+  <section id="schedule">
+  <section id="schedule" class="bg-slideshow">
+    <div class="section-bg-slideshow">
+      <img class="section-bg-slide active" src="images/background 1.jpg" alt="Background 1" />
+      <img class="section-bg-slide" src="images/background 2.jpeg" alt="Background 2" />
+      <img class="section-bg-slide" src="images/background 3.jpeg" alt="Background 3" />
+      <img class="section-bg-slide" src="images/background 4.jpg" alt="Background 4" />
+    </div>
+    <div class="container grid two">
+      <div class="card">
+        <span class="kicker">Match Dates & Times</span>
+        <h2>Tournament Timeline</h2>
+        <div class="schedule">
+          <p><strong>Qualifiers:</strong> Sept 21–22 • 6:00 PM</p>
+          <p><strong>Group Stage:</strong> Sept 27–29 • 7:00 PM</p>
+          <p><strong>Playoffs:</strong> Oct 5–6 • 7:30 PM</p>
+          <p><strong>Grand Final:</strong> Oct 12 • 8:00 PM</p>
+          <div class="chips"><span class="chip">Platform: PC (Riot Client)</span><span class="chip">Servers: Asia</span><span class="chip">Mode: Competitive</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="kicker">Register</span>
+        <h2>Team Registration Form</h2>
+        <form onsubmit="event.preventDefault(); alert('Submitted! We\'ll email details.'); this.reset();">
+          <label>Team Name</label>
+          <input required placeholder="e.g., Helix" />
+          <label>Captain Email</label>
+          <input type="email" required placeholder="captain@email.com" />
+          <label>Roster (5 players + 1 sub)</label>
+          <textarea placeholder="List player nicknames and Riot IDs"></textarea>
+          <label>Preferred Match Days</label>
+          <select>
+            <option>Fri / Sat</option>
+            <option>Sat / Sun</option>
+            <option>Weeknights</option>
+          </select>
+          <button class="primary" type="submit">Submit Registration</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Participants Requirements</span>
+        <h2>Eligibility</h2>
+        <ul>
+          <li>Teams of 5 (optional 1 substitute).</li>
+          <li>All players must be in the same district / institution.</li>
+          <li>Platinum rank or above recommended (not required).</li>
+          <li>Voice comms required; toxicity policy in effect.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="kicker">Tournament Platform</span>
+        <h2>How We Run</h2>
+        <p>Matches hosted via custom lobbies; brackets and lobbies distributed by admins on Discord. Anti‑cheat checks and screenshot confirmations are mandatory after each map.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOURTH PAGE: Rules, Penalties, Prohibited -->
+  <section id="rules">
+  <section id="rules" class="bg-slideshow">
+    <div class="section-bg-slideshow">
+      <img class="section-bg-slide active" src="images/background 1.jpg" alt="Background 1" />
+      <img class="section-bg-slide" src="images/background 2.jpeg" alt="Background 2" />
+      <img class="section-bg-slide" src="images/background 3.jpeg" alt="Background 3" />
+      <img class="section-bg-slide" src="images/background 4.jpg" alt="Background 4" />
+    </div>
+    <div class="container grid two">
+      <div class="card">
+        <span class="kicker">General Rules</span>
+        <h2>Play Clean, Play On Time</h2>
+        <ul>
+          <li>Best‑of‑1 for groups, Best‑of‑3 for playoffs, MR13.</li>
+          <li>Default server region unless both captains agree otherwise.</li>
+          <li>Coaches not allowed in lobby during live rounds.</li>
+          <li>Technical pause: 10 minutes total per team per match.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="kicker">Penalties</span>
+        <h2>Infractions & Consequences</h2>
+        <ul>
+          <li>No‑show: match forfeit after 15 minutes.</li>
+          <li>Abusive chat/voice: round penalties or DQ.</li>
+          <li>Unauthorized player swap: map forfeit.</li>
+          <li>Cheating: permanent ban from the league.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="grid-column:1 / -1">
+        <span class="kicker">Prohibited Actions</span>
+        <h2>Not Allowed</h2>
+        <div class="grid two">
+          <div class="rule card"><div class="no">/</div><div><strong>Exploits & Bug Abuse.</strong><p>Using unintended map spots or mechanics to gain advantage.</p></div></div>
+          <div class="rule card"><div class="no">/</div><div><strong>Third‑party Software.</strong><p>Aim or vision assistance, macros, or packet manipulation tools.</p></div></div>
+          <div class="rule card"><div class="no">/</div><div><strong>Smurfing/Account Sharing.</strong><p>Only registered accounts may play; ID checks apply.</p></div></div>
+          <div class="rule card"><div class="no">/</div><div><strong>Toxic Conduct.</strong><p>Harassment, hate speech, or griefing will be penalized.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIFTH PAGE: Contact -->
+  <section id="contact">
+  <section id="contact" class="bg-slideshow">
+    <div class="section-bg-slideshow">
+      <img class="section-bg-slide active" src="images/background 1.jpg" alt="Background 1" />
+      <img class="section-bg-slide" src="images/background 2.jpeg" alt="Background 2" />
+      <img class="section-bg-slide" src="images/background 3.jpeg" alt="Background 3" />
+      <img class="section-bg-slide" src="images/background 4.jpg" alt="Background 4" />
+    </div>
+    <div class="container contact-grid">
+      <div class="card">
+        <span class="kicker">Contact Us</span>
+        <h2>We'd love to help</h2>
+        <div class="contact-item">
+          <div class="contact-icon"></div>
+          <div>
+            <strong>Email</strong>
+            <p>district.showdown@esports.gg</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"></div>
+          <div>
+            <strong>Phone</strong>
+            <p>+60 123 456 789</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"></div>
+          <div>
+            <strong>Address</strong>
+            <p>Esports Arena, District Tech Park</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="kicker">Questions</span>
+        <h2>Send a Message</h2>
+        <form onsubmit="event.preventDefault(); alert('Thanks! We\'ll get back to you.'); this.reset();">
+          <label>Your Name</label>
+          <input required placeholder="Your name" />
+          <label>Email</label>
+          <input type="email" required placeholder="you@example.com" />
+          <label>Message</label>
+          <textarea placeholder="Type your question here..."></textarea>
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <div>© 2025 Valorant District Showdown</div>
+      <div class="chips"><span class="chip">Made for gamers</span><span class="chip">Neon • Minimal</span></div>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Section mini-slideshow backgrounds ----------
+    function setupSectionSlideshow(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const slides = Array.from(section.querySelectorAll('.section-bg-slide'));
+      let idx = 0;
+      setInterval(()=>{
+        slides[idx].classList.remove('active');
+        idx = (idx + 1) % slides.length;
+        slides[idx].classList.add('active');
+      }, 5000);
+    }
+    ['about','schedule','rules','contact'].forEach(setupSectionSlideshow);
+
+    // Optional: Close mobile gaps for anchor offset
+    // (If you later add a taller header, you can implement scroll-margin-top)
+    document.querySelectorAll('section').forEach(s=>s.style.scrollMarginTop = '70px');
+  </script>
+</body>
+</html>
